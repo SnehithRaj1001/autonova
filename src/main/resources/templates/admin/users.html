@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem;">
+            <a href="/admin/dashboard" style="color: var(--primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                ← Back to Dashboard
+            </a>
+            <h1 style="font-size: 2.5rem;">User Management</h1>
+        </header>
+
+        <!-- Status Messages -->
+        <div th:if="${success}" style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 1rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid #10b981;" th:text="${success}"></div>
+        <div th:if="${error}" style="background: rgba(244, 63, 94, 0.1); color: var(--accent); padding: 1rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--accent);" th:text="${error}"></div>
+
+        <div style="display: grid; grid-template-columns: 1fr 400px; gap: 3rem;">
+            <!-- User List -->
+            <section>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="margin: 0;">System Users</h2>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="text" id="searchInput" placeholder="Search..." onkeyup="filterUsers()" style="padding: 0.6rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none; width: 180px;">
+                        <select id="roleFilter" onchange="filterUsers()" style="padding: 0.6rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;">
+                            <option value="ALL">All Roles</option>
+                            <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.name()}">Role</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;" id="userTable">
+                    <div th:each="u : ${users}" 
+                         class="user-row user-card" 
+                         style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; position: relative;"
+                         th:data-id="${u.id}"
+                         th:data-name="${u.name}" 
+                         th:data-email="${u.email}" 
+                         th:data-role="${u.role}"
+                         th:data-brand="${u.brand != null ? u.brand.id : ''}"
+                         th:data-dealer="${u.dealership != null ? u.dealership.id : ''}"
+                         onmouseover="this.style.borderColor='var(--primary)'; this.style.transform='translateY(-5px)'" 
+                         onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.transform='translateY(0)'">
+                        
+                        <div style="width: 50px; height: 50px; background: rgba(99, 102, 241, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                            <span style="font-size: 1.2rem;">👤</span>
+                        </div>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.2rem; margin-bottom: 0.3rem;" th:text="${u.name}">Name</h3>
+                            <p style="color: var(--text-dim); font-size: 0.85rem;" th:text="${u.email}">Email</p>
+                        </div>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <span style="background: rgba(99, 102, 241, 0.1); color: var(--primary); padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.75rem; font-weight: 700;" th:text="${u.role}">Role</span>
+                        </div>
+
+                        <div th:if="${u.brand != null || u.dealership != null}" style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.5rem; padding: 0.8rem; background: rgba(255,255,255,0.02); border-radius: 12px;">
+                            <div th:if="${u.brand != null}" th:text="'Brand: ' + ${u.brand.name}"></div>
+                            <div th:if="${u.dealership != null}" th:text="'Showroom: ' + ${u.dealership.name}"></div>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                            <button th:onclick="'editUser(' + ${u.id} + ')'" style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 0.5rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
+                            <button th:onclick="'showPasswordModal(' + ${u.id} + ')'" style="flex: 1; background: rgba(99, 102, 241, 0.1); border: none; color: var(--primary); padding: 0.5rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Pwd</button>
+                            <form th:action="@{/admin/users/delete/{id}(id=${u.id})}" method="post" onsubmit="return confirm('Delete user?')" style="display: contents;">
+                                <button type="submit" style="background: rgba(244, 63, 94, 0.1); border: none; color: var(--accent); padding: 0.5rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add/Update Form -->
+            <section style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); height: fit-content;">
+                <h2 id="formTitle" style="margin-bottom: 2rem;">Register User</h2>
+                <form th:action="@{/admin/users}" th:object="${newUser}" method="post" id="userForm">
+                    <input type="hidden" th:field="*{id}" id="userIdField">
+                    
+                    <div style="margin-bottom: 1.2rem;">
+                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 500;">Full Name</label>
+                        <input type="text" th:field="*{name}" id="userNameField" required style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;">
+                    </div>
+                    <div style="margin-bottom: 1.2rem;">
+                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 500;">Email Address</label>
+                        <input type="email" th:field="*{email}" id="userEmailField" required style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;">
+                    </div>
+                    <div style="margin-bottom: 1.2rem;">
+                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 500;">Role</label>
+                        <select th:field="*{role}" id="userRoleField" required style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;">
+                            <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.name()}">Role</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 1.2rem;">
+                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 500;">Brand (Optional)</label>
+                        <select th:field="*{brand}" id="userBrandField" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;">
+                            <option value="">None</option>
+                            <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}">Brand</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 1.8rem;">
+                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 500;">Dealership (Optional)</label>
+                        <select th:field="*{dealership}" id="userDealerField" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;">
+                            <option value="">None</option>
+                            <option th:each="d : ${dealerships}" th:value="${d.id}" th:text="${d.name}">Dealership</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.8rem;">Save</button>
+                        <button type="button" onclick="resetForm()" class="btn" style="background: rgba(255,255,255,0.05); color: white; padding: 0.8rem;">Clear</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <!-- Password Reset Overlay -->
+    <div id="pwdModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: var(--card-bg); padding: 3rem; border-radius: 24px; width: 100%; max-width: 400px; border: 1px solid rgba(255,255,255,0.1);">
+            <h2 style="margin-bottom: 1.5rem;">Secure Password Reset</h2>
+            <form id="pwdForm" method="post" th:action="@{/admin/users/password/0}">
+                <div th:if="${_csrf}" style="display: none;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Your Admin Password</label>
+                    <input type="password" name="adminPassword" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" placeholder="Confirm your identity">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">User's Current Password</label>
+                    <input type="password" name="userCurrentPassword" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" placeholder="Verify user's old password">
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">User's New Password</label>
+                    <input type="password" name="newPassword" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" placeholder="Enter new password">
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Confirm</button>
+                    <button type="button" onclick="closeModal()" class="btn" style="background: rgba(255,255,255,0.1); color: white; flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function filterUsers() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const role = document.getElementById('roleFilter').value;
+            const rows = document.querySelectorAll('.user-row');
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name').toLowerCase();
+                const email = row.getAttribute('data-email').toLowerCase();
+                const userRole = row.getAttribute('data-role');
+                const matchesQuery = name.includes(query) || email.includes(query);
+                const matchesRole = (role === 'ALL' || userRole === role);
+                row.style.display = (matchesQuery && matchesRole) ? '' : 'none';
+            });
+        }
+
+        function editUser(userId) {
+            const row = document.querySelector(`.user-row[data-id="${userId}"]`);
+            document.getElementById('formTitle').innerText = 'Edit User';
+            document.getElementById('userIdField').value = userId;
+            document.getElementById('userNameField').value = row.getAttribute('data-name');
+            document.getElementById('userEmailField').value = row.getAttribute('data-email');
+            document.getElementById('userRoleField').value = row.getAttribute('data-role');
+            document.getElementById('userBrandField').value = row.getAttribute('data-brand');
+            document.getElementById('userDealerField').value = row.getAttribute('data-dealer');
+            
+            // Scroll to form
+            document.getElementById('userForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('formTitle').innerText = 'Register User';
+            document.getElementById('userIdField').value = '';
+            document.getElementById('userForm').reset();
+        }
+
+        function showPasswordModal(userId) {
+            const modal = document.getElementById('pwdModal');
+            const form = document.getElementById('pwdForm');
+            const baseUrl = form.getAttribute('th:action') || '/admin/users/password/';
+            form.action = '/admin/users/password/' + userId;
+            modal.style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('pwdModal').style.display = 'none';
+        }
+    </script>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

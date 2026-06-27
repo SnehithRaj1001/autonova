@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container" style="padding-top: 2rem; padding-bottom: 5rem;">
+        <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 400px; gap: 3rem;">
+            
+            <!-- Left: Form Fields -->
+            <div style="background: var(--card-bg); padding: 3rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
+                <header style="margin-bottom: 2.5rem;">
+                    <a href="/brand/dashboard" style="color: var(--primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        ← Back to Dashboard
+                    </a>
+                    <h1 style="font-size: 2.5rem;">Vehicle Specification</h1>
+                </header>
+
+                <form th:action="@{/brand/cars}" th:object="${car}" method="post" enctype="multipart/form-data" id="carForm">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Model Name</label>
+                            <input type="text" th:field="*{model}" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" placeholder="e.g. Model S">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Variant</label>
+                            <input type="text" th:field="*{variant}" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" placeholder="e.g. Plaid">
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Base Price (₹)</label>
+                        <input type="number" step="0.01" th:field="*{price}" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none;" placeholder="0.00">
+                    </div>
+
+                    <div style="margin-bottom: 2rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Technical Specifications</label>
+                        <textarea th:field="*{specs}" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: white; outline: none; height: 150px; resize: none;" placeholder="Engine, Transmission, Fuel Type..."></textarea>
+                    </div>
+
+                    <!-- Hidden actual file input -->
+                    <input type="file" name="images" id="imageInput" multiple accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1.2rem; font-size: 1.1rem; font-weight: 700;">Finalize Design</button>
+                </form>
+            </div>
+
+            <!-- Right: Image Management -->
+            <div style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); height: fit-content;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.25rem;">Car Images</h2>
+                    <button type="button" onclick="document.getElementById('imageInput').click()" style="background: var(--primary); border: none; color: white; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">+</button>
+                </div>
+
+                <div id="imagePreviewGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; min-height: 200px; border: 2px dashed rgba(255,255,255,0.05); border-radius: 16px; padding: 1rem; align-content: start;">
+                    <p id="emptyMsg" style="grid-column: span 2; text-align: center; color: var(--text-dim); margin-top: 3rem;">No images uploaded yet.</p>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" onclick="deleteAllImages()" class="btn" style="flex: 1; background: rgba(244, 63, 94, 0.1); color: var(--accent); padding: 0.8rem; border-radius: 10px; font-weight: 600; border: 1px solid rgba(244, 63, 94, 0.2);">Clear All</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        let selectedFiles = [];
+
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            selectedFiles = [...selectedFiles, ...files];
+            updatePreview();
+            syncInput();
+        }
+
+        function updatePreview() {
+            const grid = document.getElementById('imagePreviewGrid');
+            const emptyMsg = document.getElementById('emptyMsg');
+            
+            // Clear current previews except the empty message
+            grid.innerHTML = '';
+            
+            if (selectedFiles.length === 0) {
+                grid.appendChild(emptyMsg);
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const item = document.createElement('div');
+                    item.className = 'preview-item';
+                    item.style = "position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000;";
+                    
+                    item.innerHTML = `
+                        <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position: absolute; top: 5px; right: 5px; display: flex; gap: 4px;">
+                            <button type="button" onclick="moveImage(${index}, -1)" style="background: rgba(0,0,0,0.5); border: none; color: white; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 10px;">←</button>
+                            <button type="button" onclick="moveImage(${index}, 1)" style="background: rgba(0,0,0,0.5); border: none; color: white; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 10px;">→</button>
+                            <button type="button" onclick="removeImage(${index})" style="background: var(--accent); border: none; color: white; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: bold;">×</button>
+                        </div>
+                    `;
+                    grid.appendChild(item);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(index) {
+            selectedFiles.splice(index, 1);
+            updatePreview();
+            syncInput();
+        }
+
+        function moveImage(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < selectedFiles.length) {
+                const temp = selectedFiles[index];
+                selectedFiles[index] = selectedFiles[newIndex];
+                selectedFiles[newIndex] = temp;
+                updatePreview();
+                syncInput();
+            }
+        }
+
+        function deleteAllImages() {
+            selectedFiles = [];
+            updatePreview();
+            syncInput();
+        }
+
+        function syncInput() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            document.getElementById('imageInput').files = dt.files;
+        }
+    </script>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

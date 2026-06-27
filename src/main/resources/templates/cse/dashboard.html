@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem;">
+            <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;" th:text="${cse.dealership.name}">Dealership Name</p>
+            <h1 style="font-size: 2.5rem;">CSE Dashboard</h1>
+            <p style="color: var(--text-dim); margin-top: 0.5rem;" th:text="'Welcome, ' + ${cse.name}">Welcome</p>
+        </header>
+
+        <section style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 style="margin: 0;">My Appointments</h2>
+            </div>
+
+            <div th:if="${#lists.isEmpty(appointments)}" style="text-align: center; padding: 4rem; color: var(--text-dim);">
+                <p>You have no assigned appointments.</p>
+            </div>
+
+            <table th:if="${!#lists.isEmpty(appointments)}" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem; color: var(--text-dim); font-weight: 600;">Customer</th>
+                        <th style="padding: 1rem; color: var(--text-dim); font-weight: 600;">Vehicle</th>
+                        <th style="padding: 1rem; color: var(--text-dim); font-weight: 600;">Date & Time</th>
+                        <th style="padding: 1rem; color: var(--text-dim); font-weight: 600;">Current Status</th>
+                        <th style="padding: 1rem; color: var(--text-dim); font-weight: 600;">Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="apt : ${appointments}" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem;">
+                            <div style="font-weight: 600;" th:text="${apt.customer.name}">Customer Name</div>
+                            <div style="font-size: 0.85rem; color: var(--text-dim);" th:text="${apt.customer.email}">Email</div>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <div style="font-weight: 600;" th:text="${apt.car.model}">Model</div>
+                            <div style="font-size: 0.85rem; color: var(--text-dim);" th:text="${apt.car.brand.name}">Brand</div>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <div th:text="${#temporals.format(apt.appointmentDate, 'MMM dd, yyyy')}">Date</div>
+                            <div style="font-size: 0.85rem; color: var(--text-dim);" th:text="${#temporals.format(apt.appointmentDate, 'hh:mm a')}">Time</div>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span th:text="${apt.status}" style="padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600;"
+                                  th:styleappend="${apt.status.name() == 'REQUESTED' ? 'background: rgba(245, 158, 11, 0.1); color: #f59e0b;' : (apt.status.name() == 'ASSIGNED' ? 'background: rgba(59, 130, 246, 0.1); color: #3b82f6;' : (apt.status.name() == 'COMPLETED' ? 'background: rgba(16, 185, 129, 0.1); color: #10b981;' : (apt.status.name() == 'PURCHASE_CONFIRMED' ? 'background: rgba(99, 102, 241, 0.1); color: #6366f1;' : 'background: linear-gradient(135deg, #10b981, #059669); color: white;')))}">
+                                Status
+                            </span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <div th:if="${apt.status.name() == 'ASSIGNED' || apt.status.name() == 'REQUESTED'}">
+                                <form th:action="@{/cse/appointments/update}" method="post" style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <input type="hidden" name="appointmentId" th:value="${apt.id}" />
+                                    <select name="status" required style="padding: 0.5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: var(--bg); color: white; font-size: 0.85rem;">
+                                        <option value="ASSIGNED" th:selected="${apt.status.name() == 'ASSIGNED'}">ASSIGNED</option>
+                                        <option value="COMPLETED" th:selected="${apt.status.name() == 'COMPLETED'}">COMPLETED</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Update</button>
+                                </form>
+                            </div>
+                            <div th:if="${apt.status.name() != 'ASSIGNED' && apt.status.name() != 'REQUESTED'}" style="color: var(--text-dim); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                                <span th:text="${apt.status}">STATUS</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

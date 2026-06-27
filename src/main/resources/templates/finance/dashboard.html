@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem;">
+            <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;" 
+               th:text="${type == 'BRAND' ? brand.name : dealership.name}">Entity Name</p>
+            <h1 style="font-size: 2.5rem;">Finance Executive Dashboard</h1>
+            <p style="color: var(--text-dim); margin-top: 0.5rem;" th:text="'Welcome, ' + ${user.name}">Welcome</p>
+        </header>
+
+        <!-- Stats Overview -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Total Revenue</p>
+                <h2 style="font-size: 1.8rem; color: #10b981;" th:text="'₹' + ${stats.revenue}">₹0</h2>
+            </div>
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Converted Sales</p>
+                <h2 style="font-size: 1.8rem; color: var(--primary);" th:text="${stats.salesCount}">0</h2>
+            </div>
+            
+            <!-- Contextual Stat -->
+            <div th:if="${type == 'DEALERSHIP'}" style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Pending Finance</p>
+                <h2 style="font-size: 1.8rem; color: #f59e0b;" th:text="${stats.pendingFinance}">0</h2>
+            </div>
+            <div th:if="${type == 'BRAND'}" style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Global Inventory</p>
+                <h2 style="font-size: 1.8rem; color: #3b82f6;" th:text="${stats.totalInventory}">0</h2>
+            </div>
+        </div>
+
+        <!-- Detailed Breakdown -->
+        <section style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 th:text="${type == 'BRAND' ? 'Dealership Performance Leaderboard' : 'Recent Converted Sales'}">Breakdown</h2>
+            </div>
+            
+            <!-- Dealership View: Recent Sales -->
+            <table th:if="${type == 'DEALERSHIP'}" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="color: var(--text-dim); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem;">Customer</th>
+                        <th style="padding: 1rem;">Vehicle</th>
+                        <th style="padding: 1rem;">Price</th>
+                        <th style="padding: 1rem;">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="sale : ${stats.recentSales}" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem;" th:text="${sale.customer.name}">Customer</td>
+                        <td style="padding: 1rem;" th:text="${sale.car.model}">Model</td>
+                        <td style="padding: 1rem; color: #10b981; font-weight: 600;" th:text="'₹' + ${sale.car.price}">₹0</td>
+                        <td style="padding: 1rem; color: var(--text-dim);" th:text="${#temporals.format(sale.updatedAt, 'MMM dd, yyyy')}">Date</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Brand View: Dealership Leaderboard -->
+            <table th:if="${type == 'BRAND'}" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="color: var(--text-dim); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem;">Dealership</th>
+                        <th style="padding: 1rem;">Units Sold</th>
+                        <th style="padding: 1rem;">Total Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${stats.dealershipPerformance}" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem; font-weight: 600;" th:text="${item.name}">Dealership</td>
+                        <td style="padding: 1rem;" th:text="${item.sales}">0</td>
+                        <td style="padding: 1rem; color: #10b981; font-weight: 600;" th:text="'₹' + ${item.revenue}">₹0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${(type == 'DEALERSHIP' && #lists.isEmpty(stats.recentSales)) || (type == 'BRAND' && #lists.isEmpty(stats.dealershipPerformance))}" 
+                 style="text-align: center; padding: 4rem; color: var(--text-dim);">
+                <p>No transaction data available for the current period.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

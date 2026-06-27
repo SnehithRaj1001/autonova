@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <a href="/customer/cars" style="color: var(--text-dim); text-decoration: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+                    ← Back to Fleet
+                </a>
+                <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/appointments/book(carId=${car.id})}" class="btn btn-primary" style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">Book Visit</a>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <div>
+                    <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;" th:text="${car.brand != null ? car.brand.name : 'AutoNova'}">Brand</p>
+                    <h1 style="font-size: 2.5rem;" th:text="${car.brand.name + ' ' + car.model}">Brand Model</h1>
+                    <p style="color: var(--text-dim); font-size: 1rem;" th:text="${car.variant != null ? car.variant : 'Standard'}">Variant</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="color: var(--text-dim); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Starting Price</p>
+                    <h2 style="font-size: 3rem; color: var(--primary); margin: 0;" th:text="|₹${car.price}|">Price</h2>
+                </div>
+            </div>
+        </header>
+
+        <!-- Image Gallery -->
+        <section style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;">
+            <h2 style="margin-bottom: 1.5rem;">Gallery</h2>
+            <div th:if="${not #lists.isEmpty(car.mediaList)}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                <div th:each="cm : ${car.mediaList}" style="border-radius: 16px; overflow: hidden; aspect-ratio: 16/10; background: #000;">
+                    <img th:src="${cm.media.url}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(car.mediaList)}" style="text-align: center; padding: 4rem; color: var(--text-dim);">
+                <p>No images available for this vehicle.</p>
+            </div>
+        </section>
+
+        <!-- Specifications -->
+        <section style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;">
+            <h2 style="margin-bottom: 1.5rem;">Specifications</h2>
+            <div th:if="${car.specs != null}" style="color: var(--text-dim); line-height: 1.8; white-space: pre-line;" th:text="${car.specs}">Specs</div>
+            <div th:if="${car.specs == null}" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+                <p>Specifications coming soon.</p>
+            </div>
+        </section>
+
+        <!-- Dealership Availability (from actual inventory) -->
+        <section style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0;">Available At</h2>
+                <a sec:authorize="hasRole('CUSTOMER')" th:if="${not #lists.isEmpty(inventoryList)}" th:href="@{/customer/appointments/book(carId=${car.id})}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Book Visit</a>
+            </div>
+            <div th:if="${not #lists.isEmpty(inventoryList)}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+                <div th:each="inv : ${inventoryList}" style="background: var(--bg); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                    <h4 th:text="${inv.dealership.name}">Dealership</h4>
+                    <p style="color: var(--text-dim); font-size: 0.9rem;" th:text="${inv.dealership.location}">Location</p>
+                    <p style="color: var(--primary); font-weight: 700; font-size: 0.85rem; margin-top: 0.5rem;" th:text="|${inv.quantity} in stock|">Stock</p>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(inventoryList)}" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+                <p>This vehicle is not currently available at any dealership.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

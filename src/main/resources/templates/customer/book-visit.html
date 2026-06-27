@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container" style="max-width: 600px; margin: 4rem auto;">
+        <header style="margin-bottom: 2rem; text-align: center;">
+            <p style="color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Book a Visit</p>
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;" th:text="${car.model}">Model</h1>
+            <p style="color: var(--text-dim);" th:text="${car.variant}">Variant</p>
+        </header>
+
+        <section style="background: var(--card-bg); padding: 2.5rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
+            <form th:action="@{/customer/appointments/book}" method="post">
+                <input type="hidden" name="carId" th:value="${car.id}" />
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: var(--text-dim); margin-bottom: 0.5rem;">Select Dealership</label>
+                    <select name="dealershipId" required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: var(--bg); color: white; font-family: inherit; font-size: 1rem;">
+                        <option value="" disabled selected>Choose a location</option>
+                        <option th:each="inv : ${inventoryList}" th:value="${inv.dealership.id}" th:text="${inv.dealership.name + ' - ' + inv.dealership.location + ' (' + inv.quantity + ' in stock)'}"></option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; color: var(--text-dim); margin-bottom: 0.5rem;">Preferred Date & Time</label>
+                    <input type="datetime-local" name="appointmentDate" required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: var(--bg); color: white; font-family: inherit; font-size: 1rem; color-scheme: dark;" />
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Confirm Booking</button>
+            </form>
+            
+            <div th:if="${#lists.isEmpty(inventoryList)}" style="margin-top: 1rem; text-align: center; color: #ff6b6b;">
+                <p>Sorry, this vehicle is currently not available at any dealership.</p>
+            </div>
+        </section>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+             <a th:href="@{/customer/cars/{id}(id=${car.id})}" style="color: var(--text-dim); text-decoration: none;">← Back to Vehicle Details</a>
+        </div>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

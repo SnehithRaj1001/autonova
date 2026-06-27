@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoNova - Premium Car Dealership</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --accent: #f43f5e;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass: rgba(30, 41, 59, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-nav {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+
+        footer {
+            background: var(--card-bg);
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+    <nav class="glass-nav" th:fragment="navbar">
+        <a th:href="@{/}" class="logo">AutoNova</a>
+        <div class="nav-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <div sec:authorize="isAuthenticated()" style="display: flex; gap: 2rem; align-items: center;">
+                <a sec:authorize="hasAuthority('ROLE_CUSTOMER')" href="/customer/appointments" class="nav-link">My Appointments</a>
+                <a sec:authorize="hasAuthority('MANAGER') or hasAuthority('ROLE_MANAGER')" href="/dealership/appointments" class="nav-link">Appointments</a>
+                <a sec:authorize="hasAuthority('CUSTOMER_SERVICE_EXECUTIVE') or hasAuthority('ROLE_CUSTOMER_SERVICE_EXECUTIVE')" href="/cse/dashboard" class="nav-link">Dashboard</a>
+                <a sec:authorize="hasAuthority('FINANCE_EXECUTIVE') or hasAuthority('ROLE_FINANCE_EXECUTIVE')" href="/finance/dashboard" class="nav-link">Finance</a>
+                <a href="/profile" class="nav-link" style="color: var(--primary); font-weight: 600;">Profile</a>
+                <span class="nav-link" th:text="${#authentication.name}">User</span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer; color: inherit; font: inherit;">Logout</button>
+                </form>
+            </div>
+            <div sec:authorize="!isAuthenticated()" style="display: flex; gap: 1.5rem; align-items: center;">
+                <a href="/login" class="nav-link">Login</a>
+                <a href="/signup" class="btn btn-primary">Join Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div th:replace="${content}"></div>
+    </div>
+
+    <footer th:fragment="footer">
+        <p>&copy; 2026 AutoNova. Drive the Future.</p>
+    </footer>
+</body>
+</html>

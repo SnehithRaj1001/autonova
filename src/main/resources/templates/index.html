@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <!-- Hero Section -->
+    <div style="position: relative; min-height: 85vh; display: flex; align-items: center; overflow: hidden; background: radial-gradient(circle at 70% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%);">
+        <div class="container" style="position: relative; z-index: 2;">
+            <div style="max-width: 800px;">
+                <p style="color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 1rem; animation: fadeInUp 0.8s ease-out;">The Future of Automotive Commerce</p>
+                <h1 style="font-size: clamp(3rem, 8vw, 5rem); font-weight: 900; line-height: 1; margin-bottom: 2rem; animation: fadeInUp 1s ease-out;">
+                    Experience <br/>
+                    <span style="background: linear-gradient(to right, var(--primary), #818cf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Absolute Mastery</span>
+                </h1>
+                <p style="font-size: 1.25rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 3.5rem; max-width: 600px; animation: fadeInUp 1.2s ease-out;">
+                    AutoNova orchestrates the entire automotive lifecycle. From precision manufacturing to seamless dealership operations and luxury customer experiences.
+                </p>
+                <div style="display: flex; gap: 1.5rem; animation: fadeInUp 1.4s ease-out;">
+                    <a th:href="@{/customer/cars}" class="btn btn-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem; border-radius: 50px;">Explore Fleet</a>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn" style="padding: 1.2rem 3rem; font-size: 1.1rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.15); color: white; backdrop-filter: blur(5px);">Executive Access</a>
+                    
+                    <!-- Authenticated Quick Actions -->
+                    <a sec:authorize="hasRole('MASTER_ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem; border-radius: 50px;">Admin Portal</a>
+                    <a sec:authorize="hasRole('BRAND')" th:href="@{/brand/dashboard}" class="btn btn-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem; border-radius: 50px;">Brand Console</a>
+                    <a sec:authorize="hasRole('MANAGER')" th:href="@{/dealership/dashboard}" class="btn btn-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem; border-radius: 50px;">Operations Hub</a>
+                    <a sec:authorize="hasRole('FINANCE_EXECUTIVE')" th:href="@{/finance/dashboard}" class="btn btn-primary" style="padding: 1.2rem 3rem; font-size: 1.1rem; border-radius: 50px;">Financial Intelligence</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Decorative Elements -->
+        <div style="position: absolute; right: -5%; top: 50%; transform: translateY(-50%); width: 50%; height: 80%; background: linear-gradient(45deg, rgba(99, 102, 241, 0.05), transparent); border-radius: 100px; filter: blur(80px); z-index: 1;"></div>
+    </div>
+
+    <!-- Ecosystem Stats Section -->
+    <div style="background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 4rem 0;">
+        <div class="container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4rem; text-align: center;">
+            <div>
+                <h3 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 0.5rem;" th:text="${brandCount}">0</h3>
+                <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Global Brands</p>
+            </div>
+            <div>
+                <h3 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 0.5rem;" th:text="${dealershipCount}">0</h3>
+                <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Premium Outlets</p>
+            </div>
+            <div>
+                <h3 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 0.5rem;" th:text="${carCount}">0</h3>
+                <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Luxury Models</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="container" style="padding: 8rem 0;">
+        <div style="text-align: center; margin-bottom: 6rem;">
+            <p style="color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem;">Unified Platform</p>
+            <h2 style="font-size: 3rem; font-weight: 800;">Designed for every stakeholder</h2>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+            <div style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s ease;">
+                <div style="width: 50px; height: 50px; background: rgba(99, 102, 241, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <span style="font-size: 1.2rem;">🏢</span>
+                </div>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.8rem;">Manufacturers</h3>
+                <p style="color: var(--text-dim); line-height: 1.5; font-size: 0.95rem;">Precision stock management and global distribution intelligence for automotive brands.</p>
+            </div>
+            
+            <div style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s ease;">
+                <div style="width: 50px; height: 50px; background: rgba(16, 185, 129, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <span style="font-size: 1.2rem;">🤝</span>
+                </div>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.8rem;">Dealerships</h3>
+                <p style="color: var(--text-dim); line-height: 1.5; font-size: 0.95rem;">End-to-end operational mastery, from appointment scheduling to financial closure.</p>
+            </div>
+            
+            <div style="background: var(--card-bg); padding: 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s ease;">
+                <div style="width: 50px; height: 50px; background: rgba(245, 158, 11, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <span style="font-size: 1.2rem;">🏎️</span>
+                </div>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.8rem;">Customers</h3>
+                <p style="color: var(--text-dim); line-height: 1.5; font-size: 0.95rem;">A personalized, luxury journey to discovering and acquiring your next automotive masterpiece.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+    
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+</body>
+</html>

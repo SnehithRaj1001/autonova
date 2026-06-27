@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem;">
+            <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Dealership Operations</p>
+            <h1 style="font-size: 2.5rem;">Manager Dashboard</h1>
+        </header>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Monthly Sales</p>
+                <h2 style="font-size: 1.8rem; font-weight: 700; color: #10b981;">₹4.2Cr</h2>
+            </div>
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Conversions</p>
+                <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--primary);">12%</h2>
+            </div>
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Active CSEs</p>
+                <h2 style="font-size: 1.8rem; font-weight: 700; color: #3b82f6;">8</h2>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

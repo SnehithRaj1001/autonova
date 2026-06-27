@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem;">
+            <div>
+                <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Explore our collection</p>
+                <h1 style="font-size: 2.5rem;">Luxury Fleet</h1>
+            </div>
+            <form th:action="@{/customer/cars}" method="get" style="display: flex; gap: 0.5rem; flex: 1; max-width: 400px;">
+                <input type="text" name="search" th:value="${search}" placeholder="Search model or brand..." 
+                       style="flex: 1; padding: 0.8rem 1.5rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); background: var(--card-bg); color: white; font-size: 0.9rem; outline: none;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.8rem 1.5rem;">Search</button>
+                <a th:if="${search != null}" th:href="@{/customer/cars}" class="btn" style="background: rgba(255,255,255,0.05); color: white; display: flex; align-items: center; justify-content: center; width: 45px; padding: 0; border-radius: 50%;">✕</a>
+            </form>
+        </header>
+
+        <section style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2.5rem;">
+            <div th:each="car : ${cars}" style="background: var(--card-bg); border-radius: 28px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; display: flex; flex-direction: column;" onmouseover="this.style.transform='translateY(-10px)'; this.style.borderColor='var(--primary)'; this.style.boxShadow='0 20px 40px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(255,255,255,0.1)'; this.style.boxShadow='none'">
+                <!-- Image Container -->
+                <div style="height: 240px; background: #000; position: relative; overflow: hidden;">
+                    <img th:if="${not #lists.isEmpty(car.mediaList)}" 
+                         th:src="${car.mediaList[0].media.url}" 
+                         style="width: 100%; height: 100%; object-fit: cover; transition: 0.5s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                    <div th:if="${#lists.isEmpty(car.mediaList)}" 
+                         style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(45deg, #1e293b, #0f172a);">
+                        <span style="font-size: 3rem; opacity: 0.2;">🏎️</span>
+                    </div>
+                    <!-- Badge -->
+                    <div style="position: absolute; top: 1.5rem; right: 1.5rem; background: rgba(99, 102, 241, 0.9); backdrop-filter: blur(8px); color: white; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                        Luxury
+                    </div>
+                </div>
+
+                <!-- Content Container -->
+                <div style="padding: 2rem; flex: 1; display: flex; flex-direction: column;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <p style="color: var(--primary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem;" th:text="${car.brand.name}">Brand</p>
+                        <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: white;" th:text="${car.model}">Model</h3>
+                        <p style="color: var(--text-dim); font-size: 0.9rem;" th:text="${car.variant}">Variant</p>
+                    </div>
+
+                    <div style="margin-top: auto;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                            <div>
+                                <p style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.2rem;">Starting Price</p>
+                                <p style="font-size: 1.5rem; font-weight: 800; color: white;" th:text="${'₹' + car.price}">₹0</p>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <a th:href="@{/customer/cars/{id}(id=${car.id})}" class="btn" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85rem; padding: 0.8rem 0;">View Detail</a>
+                            <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/appointments/book(carId=${car.id})}" class="btn btn-primary" style="text-align: center; font-size: 0.85rem; padding: 0.8rem 0;">Reserve Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div th:if="${#lists.isEmpty(cars)}" style="text-align: center; padding: 6rem;">
+            <h2 style="color: var(--text-dim); margin-bottom: 1rem;">No vehicles found</h2>
+            <p>We're currently updating our catalog. Please check back soon.</p>
+        </div>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

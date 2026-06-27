@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container" style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 70vh; text-align: center;">
+        <h1 style="font-size: 6rem; font-weight: 800; background: linear-gradient(45deg, var(--accent), #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">Oops!</h1>
+        <h2 style="font-size: 2rem; margin-bottom: 2rem;">Something went wrong</h2>
+        <div style="background: rgba(244, 63, 94, 0.1); color: var(--accent); padding: 1.5rem 2rem; border-radius: 16px; border: 1px solid var(--accent); max-width: 600px; margin-bottom: 3rem;">
+            <p th:text="${error}">An error occurred.</p>
+        </div>
+        <a href="/" class="btn btn-primary">Return to Safety</a>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

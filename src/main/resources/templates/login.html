@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+        <div style="background: var(--card-bg); padding: 3rem; border-radius: 24px; width: 100%; max-width: 450px; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <h1 style="margin-bottom: 0.5rem; font-size: 2rem;">Welcome Back</h1>
+            <p style="color: var(--text-dim); margin-bottom: 2rem;">Log in to your AutoNova account</p>
+
+            <form th:action="@{/login}" method="post">
+                <div th:if="${param.error}" style="background: rgba(244, 63, 94, 0.1); color: var(--accent); padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid var(--accent);">
+                    Invalid email or password.
+                </div>
+                <div th:if="${param.logout}" style="background: rgba(99, 102, 241, 0.1); color: var(--primary); padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                    You have been logged out.
+                </div>
+                <div th:if="${param.signupSuccess}" style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid #10b981;">
+                    Signup successful! Please login.
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email Address</label>
+                    <input type="email" name="username" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255, 255, 255, 0.1); color: white; outline: none; transition: 0.3s;" placeholder="name@example.com">
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Password</label>
+                    <input type="password" name="password" required style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: var(--bg); border: 1px solid rgba(255, 255, 255, 0.1); color: white; outline: none; transition: 0.3s;" placeholder="••••••••">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">Sign In</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 1.5rem; color: var(--text-dim);">
+                Don't have an account? <a href="/signup" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>

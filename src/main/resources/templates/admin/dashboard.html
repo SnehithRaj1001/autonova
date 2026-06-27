@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head}"></head>
+<body>
+    <nav th:replace="~{common/layout :: navbar}"></nav>
+
+    <div class="container">
+        <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <p style="color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;">Control Panel</p>
+                <h1 style="font-size: 2.5rem;">Master Admin Dashboard</h1>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <a href="/admin/users" class="btn" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1);">Manage Users</a>
+                <a href="/admin/brands" class="btn" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1);">Manage Brands</a>
+                <a href="/admin/dealerships" class="btn btn-primary">Manage Dealerships</a>
+            </div>
+        </header>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Total Brands</p>
+                <h2 style="font-size: 1.8rem; font-weight: 700; color: var(--primary);" th:text="${#lists.size(brands)}">0</h2>
+            </div>
+            <div style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Total Dealerships</p>
+                <h2 style="font-size: 1.8rem; font-weight: 700; color: #3b82f6;" th:text="${#lists.size(dealerships)}">0</h2>
+            </div>
+        </div>
+
+        <section>
+            <h2 style="margin-bottom: 2rem;">Recent Dealerships</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
+                <div th:each="dealer : ${dealerships}" style="background: var(--card-bg); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="font-size: 1.1rem; margin-bottom: 0.2rem;" th:text="${dealer.name}">Name</h3>
+                            <p style="color: var(--text-dim); font-size: 0.8rem;" th:text="${dealer.location}">Location</p>
+                        </div>
+                        <span th:if="${dealer.approved}" style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 0.3rem 0.6rem; border-radius: 50px; font-size: 0.65rem; font-weight: 700;">APPROVED</span>
+                        <span th:if="${!dealer.approved}" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 0.3rem 0.6rem; border-radius: 50px; font-size: 0.65rem; font-weight: 700;">PENDING</span>
+                    </div>
+                    <div th:if="${!dealer.approved}" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                        <form th:action="@{/admin/dealerships/approve/{id}(id=${dealer.id})}" method="post">
+                            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.5rem; font-size: 0.8rem;">Approve Showroom</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(dealerships)}" style="text-align: center; padding: 4rem; color: var(--text-dim); background: var(--card-bg); border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);">
+                <p>No dealership data available.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer th:replace="~{common/layout :: footer}"></footer>
+</body>
+</html>
